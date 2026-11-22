@@ -49,7 +49,7 @@ private constructor(
 
     /**
      * Whether this request created a new participant. Returns false when the participant already
-     * existed.
+     * existed. A repeat call can return true while the first signup is still finishing.
      *
      * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -167,7 +167,8 @@ private constructor(
 
         /**
          * Whether this request created a new participant. Returns false when the participant
-         * already existed.
+         * already existed. A repeat call can return true while the first signup is still
+         * finishing.
          */
         fun isNew(isNew: Boolean) = isNew(JsonField.of(isNew))
 
