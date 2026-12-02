@@ -134,10 +134,25 @@ private constructor(
     fun approvalRequired(): Optional<Boolean> = approvalRequired.getOptional("approvalRequired")
 
     /**
+     * How long commissions continue to be earned for a referred customer: `FOREVER`, `REPEATING`,
+     * or `ONCE`. Only applies when `event` is `SALE`. `null` for `CLICK` and `LEAD` commissions,
+     * which pay once per event.
+     *
      * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
+    @Deprecated("Use durationEnum() for the typed commission duration.")
     fun duration(): Optional<String> = duration.getOptional("duration")
+
+    /**
+     * The typed value for how long commissions continue to be earned for a referred customer:
+     * `FOREVER`, `REPEATING`, or `ONCE`. Only applies when `event` is `SALE`. `null` for `CLICK`
+     * and `LEAD` commissions, which pay once per event.
+     *
+     * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun durationEnum(): Optional<Duration> = duration.getOptional("duration").map(Duration::of)
 
     /**
      * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -194,10 +209,22 @@ private constructor(
     fun introAmountIso(): Optional<String> = introAmountIso.getOptional("introAmountISO")
 
     /**
+     * How long the introductory rate applies: `REPEATING` or `ONCE`.
+     *
      * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
+    @Deprecated("Use introDurationEnum() for the typed introductory commission duration.")
     fun introDuration(): Optional<String> = introDuration.getOptional("introDuration")
+
+    /**
+     * The typed value for how long the introductory rate applies: `REPEATING` or `ONCE`.
+     *
+     * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun introDurationEnum(): Optional<IntroDuration> =
+        introDuration.getOptional("introDuration").map(IntroDuration::of)
 
     /**
      * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -545,10 +572,28 @@ private constructor(
             this.approvalRequired = approvalRequired
         }
 
+        /**
+         * Sets how long commissions continue to be earned for a referred customer.
+         *
+         * @deprecated Use [durationEnum] with a typed [Duration] value.
+         */
+        @Deprecated(
+            "Use durationEnum(CommissionStructure.Duration?) for the typed commission duration."
+        )
         fun duration(duration: String?) = duration(JsonField.ofNullable(duration))
 
         /** Alias for calling [Builder.duration] with `duration.orElse(null)`. */
+        @Deprecated("Use durationEnum(Optional<CommissionStructure.Duration>) instead.")
         fun duration(duration: Optional<String>) = duration(duration.getOrNull())
+
+        /**
+         * Sets how long commissions continue to be earned for a referred customer: `FOREVER`,
+         * `REPEATING`, or `ONCE`.
+         */
+        fun durationEnum(duration: Duration?) = duration(JsonField.ofNullable(duration?.asString()))
+
+        /** Alias for calling [Builder.durationEnum] with `duration.orElse(null)`. */
+        fun durationEnum(duration: Optional<Duration>) = durationEnum(duration.getOrNull())
 
         /**
          * Sets [Builder.duration] to an arbitrary JSON value.
@@ -717,12 +762,27 @@ private constructor(
             this.introAmountIso = introAmountIso
         }
 
+        /**
+         * Sets how long the introductory rate applies.
+         *
+         * @deprecated Use [introDurationEnum] with a typed [IntroDuration] value.
+         */
+        @Deprecated("Use introDurationEnum(CommissionStructure.IntroDuration?) instead.")
         fun introDuration(introDuration: String?) =
             introDuration(JsonField.ofNullable(introDuration))
 
         /** Alias for calling [Builder.introDuration] with `introDuration.orElse(null)`. */
+        @Deprecated("Use introDurationEnum(Optional<CommissionStructure.IntroDuration>) instead.")
         fun introDuration(introDuration: Optional<String>) =
             introDuration(introDuration.getOrNull())
+
+        /** Sets how long the introductory rate applies: `REPEATING` or `ONCE`. */
+        fun introDurationEnum(introDuration: IntroDuration?) =
+            introDuration(JsonField.ofNullable(introDuration?.asString()))
+
+        /** Alias for calling [Builder.introDurationEnum] with `introDuration.orElse(null)`. */
+        fun introDurationEnum(introDuration: Optional<IntroDuration>) =
+            introDurationEnum(introDuration.getOrNull())
 
         /**
          * Sets [Builder.introDuration] to an arbitrary JSON value.
@@ -963,7 +1023,9 @@ private constructor(
         amount()
         amountIso()
         approvalRequired()
-        duration()
+        // duration and introDuration are type-checked only: an unknown future value must not make
+        // validate() throw.
+        durationEnum()
         durationInMonths()
         eventEnum().ifPresent { it.validate() }
         hasIntro()
@@ -971,7 +1033,7 @@ private constructor(
         holdDuration()
         introAmount()
         introAmountIso()
-        introDuration()
+        introDurationEnum()
         introDurationInMonths()
         introPercent()
         introType()
@@ -1001,7 +1063,7 @@ private constructor(
         (if (amount.asKnown().isPresent) 1 else 0) +
             (if (amountIso.asKnown().isPresent) 1 else 0) +
             (if (approvalRequired.asKnown().isPresent) 1 else 0) +
-            (if (duration.asKnown().isPresent) 1 else 0) +
+            (durationEnum().getOrNull()?.validity() ?: 0) +
             (if (durationInMonths.asKnown().isPresent) 1 else 0) +
             (eventEnum().getOrNull()?.validity() ?: 0) +
             (if (hasIntro.asKnown().isPresent) 1 else 0) +
@@ -1009,7 +1071,7 @@ private constructor(
             (if (holdDuration.asKnown().isPresent) 1 else 0) +
             (if (introAmount.asKnown().isPresent) 1 else 0) +
             (if (introAmountIso.asKnown().isPresent) 1 else 0) +
-            (if (introDuration.asKnown().isPresent) 1 else 0) +
+            (introDurationEnum().getOrNull()?.validity() ?: 0) +
             (if (introDurationInMonths.asKnown().isPresent) 1 else 0) +
             (if (introPercent.asKnown().isPresent) 1 else 0) +
             (if (introType.asKnown().isPresent) 1 else 0) +
@@ -1018,6 +1080,102 @@ private constructor(
             (if (minPaidReferrals.asKnown().isPresent) 1 else 0) +
             (if (percent.asKnown().isPresent) 1 else 0) +
             (type.asKnown().getOrNull()?.validity() ?: 0)
+
+    /** How long commissions continue to be earned for a referred customer. */
+    class Duration @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /** Returns this class instance's raw value. */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val FOREVER = of("FOREVER")
+
+            @JvmField val REPEATING = of("REPEATING")
+
+            @JvmField val ONCE = of("ONCE")
+
+            @JvmStatic fun of(value: String) = Duration(JsonField.of(value))
+        }
+
+        /** An enum containing [Duration]'s known values. */
+        enum class Known {
+            FOREVER,
+            REPEATING,
+            ONCE,
+        }
+
+        /** An enum containing [Duration]'s known values, as well as an [_UNKNOWN] member. */
+        enum class Value {
+            FOREVER,
+            REPEATING,
+            ONCE,
+            /** An enum member indicating that [Duration] was instantiated with an unknown value. */
+            _UNKNOWN,
+        }
+
+        /** Returns the known value or [Value._UNKNOWN] for a newer server value. */
+        fun value(): Value =
+            when (this) {
+                FOREVER -> Value.FOREVER
+                REPEATING -> Value.REPEATING
+                ONCE -> Value.ONCE
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns the known value.
+         *
+         * @throws GrowsurfInvalidDataException if this instance contains an unknown value.
+         */
+        fun known(): Known =
+            when (this) {
+                FOREVER -> Known.FOREVER
+                REPEATING -> Known.REPEATING
+                ONCE -> Known.ONCE
+                else -> throw GrowsurfInvalidDataException("Unknown Duration: $value")
+            }
+
+        /** Returns this class instance's primitive wire representation. */
+        fun asString(): String =
+            _value().asString().orElseThrow {
+                GrowsurfInvalidDataException("Value is not a String")
+            }
+
+        private var validated: Boolean = false
+
+        /** Validates that this instance contains a known commission duration. */
+        fun validate(): Duration = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: GrowsurfInvalidDataException) {
+                false
+            }
+
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Duration && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
 
     /** The event that generates a commission. */
     class Event @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
@@ -1108,6 +1266,100 @@ private constructor(
             }
 
             return other is Event && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    /** How long the introductory commission rate applies. */
+    class IntroDuration @JsonCreator private constructor(private val value: JsonField<String>) :
+        Enum {
+
+        /** Returns this class instance's raw value. */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val REPEATING = of("REPEATING")
+
+            @JvmField val ONCE = of("ONCE")
+
+            @JvmStatic fun of(value: String) = IntroDuration(JsonField.of(value))
+        }
+
+        /** An enum containing [IntroDuration]'s known values. */
+        enum class Known {
+            REPEATING,
+            ONCE,
+        }
+
+        /** An enum containing [IntroDuration]'s known values, as well as an [_UNKNOWN] member. */
+        enum class Value {
+            REPEATING,
+            ONCE,
+            /**
+             * An enum member indicating that [IntroDuration] was instantiated with an unknown
+             * value.
+             */
+            _UNKNOWN,
+        }
+
+        /** Returns the known value or [Value._UNKNOWN] for a newer server value. */
+        fun value(): Value =
+            when (this) {
+                REPEATING -> Value.REPEATING
+                ONCE -> Value.ONCE
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns the known value.
+         *
+         * @throws GrowsurfInvalidDataException if this instance contains an unknown value.
+         */
+        fun known(): Known =
+            when (this) {
+                REPEATING -> Known.REPEATING
+                ONCE -> Known.ONCE
+                else -> throw GrowsurfInvalidDataException("Unknown IntroDuration: $value")
+            }
+
+        /** Returns this class instance's primitive wire representation. */
+        fun asString(): String =
+            _value().asString().orElseThrow {
+                GrowsurfInvalidDataException("Value is not a String")
+            }
+
+        private var validated: Boolean = false
+
+        /** Validates that this instance contains a known introductory commission duration. */
+        fun validate(): IntroDuration = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: GrowsurfInvalidDataException) {
+                false
+            }
+
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is IntroDuration && value == other.value
         }
 
         override fun hashCode() = value.hashCode()
