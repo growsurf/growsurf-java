@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.25.0](https://github.com/growsurf/growsurf-java/compare/v1.24.0...v1.25.0) (2026-12-02)
+
+
+### Features
+
+* align campaign and participant models with the REST API ([37eadae](https://github.com/growsurf/growsurf-java/commit/37eadae3597f3c04a5f1f08c7c13e6b187826d6e))
+
+
+### Documentation
+
+* describe TELEHEALTH goal privacy defaults and share disclosure ([8676f0f](https://github.com/growsurf/growsurf-java/commit/8676f0fc680dc21eb27bf1bfd6b3460da5734f9a))
+* document paused-email 400, welcomeNonReferred limits, and repeat isNew ([849f412](https://github.com/growsurf/growsurf-java/commit/849f4122ca590bd498704fd5bad01b1eba3f5bb4))
+
+
+### Styles
+
+* format Java SDK documentation ([c4f289a](https://github.com/growsurf/growsurf-java/commit/c4f289a06866549388aa12d6ca7dfad0a2966feb))
+
 ## [1.24.0](https://github.com/growsurf/growsurf-java/compare/v1.23.0...v1.24.0) (2026-11-18)
 
 
