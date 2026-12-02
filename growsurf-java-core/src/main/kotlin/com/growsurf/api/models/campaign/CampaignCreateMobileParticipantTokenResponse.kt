@@ -167,8 +167,7 @@ private constructor(
 
         /**
          * Whether this request created a new participant. Returns false when the participant
-         * already existed. A repeat call can return true while the first signup is still
-         * finishing.
+         * already existed. A repeat call can return true while the first signup is still finishing.
          */
         fun isNew(isNew: Boolean) = isNew(JsonField.of(isNew))
 
