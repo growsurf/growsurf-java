@@ -100,6 +100,34 @@ constructor(
     fun secretKey(): Optional<String> = secretKey.getOptional("secretKey")
 }
 
+/** US state restrictions for the program. */
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
+data class CampaignOptionsCompliance
+constructor(
+    @JsonProperty("blockedUsStates") private val blockedUsStates: List<String>? = null,
+    @field:JsonAnySetter
+    private val additionalProperties: MutableMap<String, JsonValue> = mutableMapOf(),
+) {
+    @JsonCreator
+    constructor(
+        @JsonProperty("blockedUsStates") blockedUsStates: List<String>? = null
+    ) : this(blockedUsStates, mutableMapOf())
+
+    /** Returns additional fields supplied by the API. */
+    @JsonAnyGetter
+    fun _additionalProperties(): Map<String, JsonValue> = additionalProperties.toImmutable()
+
+    /**
+     * US states the program is not available in, as two-letter codes such as `FL`. Only the 50
+     * states are accepted (no DC or territories). Codes are case-insensitive and stored in
+     * uppercase; an unknown code is rejected with `400`. Replaces the whole list. Send an empty
+     * array to make the program available in every state. A signup from a listed state is refused
+     * with `STATE_RESTRICTED`. The Terms and FAQ get a plain line naming these states; the API
+     * updates that line when the list changes, and leaves a line you have edited.
+     */
+    fun blockedUsStates(): Optional<List<String>> = Optional.ofNullable(blockedUsStates)
+}
+
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 data class CampaignOptionsFraud
 constructor(
@@ -615,6 +643,10 @@ private constructor(
 
     fun payoutThreshold(): Optional<Long> = configField(additionalProperties, "payoutThreshold")
 
+    /** US state restrictions. The states the program is not available in. */
+    fun compliance(): Optional<CampaignOptionsCompliance> =
+        configField(additionalProperties, "compliance")
+
     fun fraud(): Optional<CampaignOptionsFraud> = configField(additionalProperties, "fraud")
 
     fun taxDocumentation(): Optional<CampaignOptionsTaxDocumentation> =
@@ -713,6 +745,10 @@ private constructor(
             additionalProperties.putConfigField("payoutThreshold", value)
         }
 
+        fun compliance(value: CampaignOptionsCompliance) = apply {
+            additionalProperties.putConfigField("compliance", value)
+        }
+
         fun fraud(value: CampaignOptionsFraud) = apply {
             additionalProperties.putConfigField("fraud", value)
         }
@@ -786,6 +822,7 @@ private constructor(
         referralCookieWindowDays().orElse(null)
         referralCreditWindowDays().orElse(null)
         payoutThreshold().orElse(null)
+        compliance().orElse(null)
         fraud().orElse(null)
         taxDocumentation().orElse(null)
         notificationEmails().orElse(null)

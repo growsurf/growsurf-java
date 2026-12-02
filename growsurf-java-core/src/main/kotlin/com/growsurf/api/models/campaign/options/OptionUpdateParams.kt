@@ -129,6 +129,10 @@ private constructor(
             additionalBodyProperties["payoutThreshold"] = JsonValue.from(value)
         }
 
+        fun compliance(value: CampaignOptionsCompliance) = apply {
+            additionalBodyProperties["compliance"] = JsonValue.from(value)
+        }
+
         fun fraud(value: CampaignOptionsFraud) = apply {
             additionalBodyProperties["fraud"] = JsonValue.from(value)
         }

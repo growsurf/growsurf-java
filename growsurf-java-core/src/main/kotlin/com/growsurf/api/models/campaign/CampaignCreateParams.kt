@@ -102,6 +102,13 @@ private constructor(
      * `offerPageSteps`). Values you send in the create request are kept. `INSURANCE` replaces
      * `ONLINE_INSURANCE`, which is still accepted and behaves identically.
      *
+     * New `TELEHEALTH` referral programs hide referrer names and photos in friend-facing elements
+     * and hide the individual Referral Status list and leaderboard. Email reveal is off, full email
+     * masking is on, and signup and conversion alerts to referrers start off. Reward emails stay
+     * available. If a visible reward pays the referrer, the default share messages and email
+     * subject also say the participant may earn a reward. Change these settings afterward through
+     * the Design and Emails endpoints; existing and cloned programs keep their saved settings.
+     *
      * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
@@ -319,6 +326,14 @@ private constructor(
          * (`referredExperience.offerPageDescription` and `offerPageSteps`). Values you send in the
          * create request are kept. `INSURANCE` replaces `ONLINE_INSURANCE`, which is still accepted
          * and behaves identically.
+         *
+         * New `TELEHEALTH` referral programs hide referrer names and photos in friend-facing
+         * elements and hide the individual Referral Status list and leaderboard. Email reveal is
+         * off, full email masking is on, and signup and conversion alerts to referrers start off.
+         * Reward emails stay available. If a visible reward pays the referrer, the default share
+         * messages and email subject also say the participant may earn a reward. Change these
+         * settings afterward through the Design and Emails endpoints; existing and cloned programs
+         * keep their saved settings.
          */
         fun goal(goal: Goal) = apply { body.goal(goal) }
 
@@ -607,6 +622,14 @@ private constructor(
          * create request are kept. `INSURANCE` replaces `ONLINE_INSURANCE`, which is still accepted
          * and behaves identically.
          *
+         * New `TELEHEALTH` referral programs hide referrer names and photos in friend-facing
+         * elements and hide the individual Referral Status list and leaderboard. Email reveal is
+         * off, full email masking is on, and signup and conversion alerts to referrers start off.
+         * Reward emails stay available. If a visible reward pays the referrer, the default share
+         * messages and email subject also say the participant may earn a reward. Change these
+         * settings afterward through the Design and Emails endpoints; existing and cloned programs
+         * keep their saved settings.
+         *
          * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
          */
@@ -835,6 +858,14 @@ private constructor(
              * (`referredExperience.offerPageDescription` and `offerPageSteps`). Values you send in
              * the create request are kept. `INSURANCE` replaces `ONLINE_INSURANCE`, which is still
              * accepted and behaves identically.
+             *
+             * New `TELEHEALTH` referral programs hide referrer names and photos in friend-facing
+             * elements and hide the individual Referral Status list and leaderboard. Email reveal
+             * is off, full email masking is on, and signup and conversion alerts to referrers start
+             * off. Reward emails stay available. If a visible reward pays the referrer, the default
+             * share messages and email subject also say the participant may earn a reward. Change
+             * these settings afterward through the Design and Emails endpoints; existing and cloned
+             * programs keep their saved settings.
              */
             fun goal(goal: Goal) = goal(JsonField.of(goal))
 
@@ -1031,6 +1062,13 @@ private constructor(
      * to `10` and with starter offer-page content (`referredExperience.offerPageDescription` and
      * `offerPageSteps`). Values you send in the create request are kept. `INSURANCE` replaces
      * `ONLINE_INSURANCE`, which is still accepted and behaves identically.
+     *
+     * New `TELEHEALTH` referral programs hide referrer names and photos in friend-facing elements
+     * and hide the individual Referral Status list and leaderboard. Email reveal is off, full email
+     * masking is on, and signup and conversion alerts to referrers start off. Reward emails stay
+     * available. If a visible reward pays the referrer, the default share messages and email
+     * subject also say the participant may earn a reward. Change these settings afterward through
+     * the Design and Emails endpoints; existing and cloned programs keep their saved settings.
      */
     class Goal @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 

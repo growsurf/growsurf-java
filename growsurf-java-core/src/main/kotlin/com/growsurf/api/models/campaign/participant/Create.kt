@@ -101,6 +101,15 @@ private constructor(
     fun ipAddress(): Optional<String> = ipAddress.getOptional("ipAddress")
 
     /**
+     * The US state the person is in, as a two-letter code such as `FL`. Omit it or send `null` when
+     * unknown. A signup is refused with `STATE_RESTRICTED` when this state, or the state of the
+     * signup's location, is listed in `compliance.blockedUsStates`. Any other value is rejected
+     * with `400`.
+     */
+    fun usState(): Optional<String> =
+        additionalProperties["usState"]?.asString() ?: Optional.empty()
+
+    /**
      * Affiliate programs only. Controls affiliate enrollment for a new participant. `true` enrolls
      * the participant with `affiliateStatus: APPROVED`; `false` creates a non-affiliate without
      * `affiliateStatus`. Existing participants are returned unchanged.
@@ -376,6 +385,17 @@ private constructor(
          * value.
          */
         fun ipAddress(ipAddress: JsonField<String>) = apply { this.ipAddress = ipAddress }
+
+        /**
+         * The US state the person is in, as a two-letter code such as `FL`. Omit it or send `null`
+         * when unknown. A signup is refused with `STATE_RESTRICTED` when this state, or the state
+         * of the signup's location, is listed in `compliance.blockedUsStates`. Any other value is
+         * rejected with `400`.
+         */
+        fun usState(usState: String?) = putAdditionalProperty("usState", JsonValue.from(usState))
+
+        /** Alias for calling [Builder.usState] with `usState.orElse(null)`. */
+        fun usState(usState: Optional<String>) = usState(usState.getOrNull())
 
         /**
          * Affiliate programs only. Controls affiliate enrollment for a new participant. `true`
