@@ -355,6 +355,10 @@ private constructor(
          */
         fun createdAt(): Long = createdAt.getRequired("createdAt")
 
+        /** Returns the creation timestamp, or an empty optional when the date is unknown. */
+        fun createdAtOptional(): Optional<Long> =
+            if (createdAt.isNull()) Optional.empty() else Optional.of(createdAt())
+
         /**
          * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type or is
          *   missing.
@@ -700,6 +704,9 @@ private constructor(
 
             fun createdAt(createdAt: Long) = createdAt(JsonField.of(createdAt))
 
+            fun createdAt(createdAt: Optional<Long>) =
+                createdAt(JsonField.ofNullable(createdAt.getOrNull()))
+
             /**
              * Sets [Builder.createdAt] to an arbitrary JSON value.
              *
@@ -995,7 +1002,7 @@ private constructor(
             id()
             amount()
             commissionIds()
-            createdAt()
+            createdAtOptional()
             currencyIso()
             participantId()
             status().validate()

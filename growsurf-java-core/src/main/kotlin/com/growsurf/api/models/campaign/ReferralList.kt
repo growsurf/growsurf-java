@@ -392,6 +392,10 @@ private constructor(
          */
         fun createdAt(): Long = createdAt.getRequired("createdAt")
 
+        /** Returns the creation timestamp, or an empty optional when the date is unknown. */
+        fun createdAtOptional(): Optional<Long> =
+            if (createdAt.isNull()) Optional.empty() else Optional.of(createdAt())
+
         /**
          * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -415,6 +419,10 @@ private constructor(
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun updatedAt(): Long = updatedAt.getRequired("updatedAt")
+
+        /** Returns the update timestamp, or an empty optional when the date is unknown. */
+        fun updatedAtOptional(): Optional<Long> =
+            if (updatedAt.isNull()) Optional.empty() else Optional.of(updatedAt())
 
         /**
          * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type (e.g. if
@@ -602,6 +610,9 @@ private constructor(
 
             fun createdAt(createdAt: Long) = createdAt(JsonField.of(createdAt))
 
+            fun createdAt(createdAt: Optional<Long>) =
+                createdAt(JsonField.ofNullable(createdAt.getOrNull()))
+
             /**
              * Sets [Builder.createdAt] to an arbitrary JSON value.
              *
@@ -648,6 +659,9 @@ private constructor(
             fun referredBy(referredBy: JsonField<String>) = apply { this.referredBy = referredBy }
 
             fun updatedAt(updatedAt: Long) = updatedAt(JsonField.of(updatedAt))
+
+            fun updatedAt(updatedAt: Optional<Long>) =
+                updatedAt(JsonField.ofNullable(updatedAt.getOrNull()))
 
             /**
              * Sets [Builder.updatedAt] to an arbitrary JSON value.
@@ -821,11 +835,11 @@ private constructor(
             }
 
             id()
-            createdAt()
+            createdAtOptional()
             email()
             referralStatus().validate()
             referredBy()
-            updatedAt()
+            updatedAtOptional()
             firstName()
             lastName()
             referralTriggeredAt()
