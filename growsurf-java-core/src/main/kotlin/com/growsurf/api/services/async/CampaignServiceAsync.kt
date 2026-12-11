@@ -803,8 +803,8 @@ interface CampaignServiceAsync {
     ): CompletableFuture<AffiliateInvite>
 
     /**
-     * Resends a pending invite with a new link. The previous link stops working. Wait at least
-     * 10 minutes between sends.
+     * Resends a pending invite with a new link. The previous link stops working. Wait at least 10
+     * minutes between sends.
      */
     fun resendAffiliateInvite(
         id: String,
