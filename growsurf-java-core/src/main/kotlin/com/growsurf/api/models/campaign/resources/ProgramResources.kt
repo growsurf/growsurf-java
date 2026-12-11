@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.annotation.JsonValue
+import com.growsurf.api.core.JsonNull
 import com.growsurf.api.core.Params
 import com.growsurf.api.core.checkRequired
 import com.growsurf.api.core.http.Headers
@@ -372,9 +373,11 @@ private constructor(
 
         fun title(title: String) = apply { body["title"] = title }
 
-        fun description(description: String?) = apply { body["description"] = description }
+        fun description(description: String?) = apply {
+            body["description"] = description ?: JsonNull.of()
+        }
 
-        fun category(category: String?) = apply { body["category"] = category }
+        fun category(category: String?) = apply { body["category"] = category ?: JsonNull.of() }
 
         fun isPublished(isPublished: Boolean) = apply { body["isPublished"] = isPublished }
 
@@ -476,8 +479,12 @@ private constructor(private val id: String?, private val body: Map<String, Any?>
 
         fun build(): ProgramResourceUploadTicketParams {
             val fileName = checkRequired("fileName", body["fileName"] as? String)
-            require(fileName.length in 1..120) {
-                "Program Resource fileName must contain 1 through 120 characters"
+            val maxCodePoints = 120
+            require(
+                fileName.length in 1..(2 * maxCodePoints) &&
+                    fileName.codePointCount(0, fileName.length) <= maxCodePoints
+            ) {
+                "Program Resource fileName must contain 1 through $maxCodePoints characters"
             }
             checkRequired("mimeType", body["mimeType"])
             checkRequired("bytes", body["bytes"])

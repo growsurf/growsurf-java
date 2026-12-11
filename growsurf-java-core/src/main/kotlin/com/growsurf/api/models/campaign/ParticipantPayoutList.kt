@@ -357,9 +357,10 @@ private constructor(
 
         /**
          * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         *   missing.
          */
-        fun currencyIso(): String = currencyIso.getRequired("currencyISO")
+        fun currencyIso(): String? =
+            if (currencyIso.isNull()) null else currencyIso.getRequired("currencyISO")
 
         /**
          * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type or is
@@ -708,7 +709,7 @@ private constructor(
              */
             fun createdAt(createdAt: JsonField<Long>) = apply { this.createdAt = createdAt }
 
-            fun currencyIso(currencyIso: String) = currencyIso(JsonField.of(currencyIso))
+            fun currencyIso(currencyIso: String?) = currencyIso(JsonField.ofNullable(currencyIso))
 
             /**
              * Sets [Builder.currencyIso] to an arbitrary JSON value.

@@ -118,6 +118,20 @@ internal class ProgramResourcesServiceTest {
     }
 
     @Test
+    fun patchPreservesExplicitNullsAndOmitsUnsetFields() {
+        val params = ProgramResourceUpdateParams.builder().id("program-id").title("Guide").build()
+        val mapper = jsonMapper()
+        val omitted = mapper.readTree(mapper.writeValueAsBytes(params._body()))
+        assertThat(omitted.has("description")).isFalse()
+        assertThat(omitted.has("category")).isFalse()
+
+        val cleared = params.toBuilder().description(null).category(null).build()
+        val body = mapper.readTree(mapper.writeValueAsBytes(cleared._body()))
+        assertThat(body)
+            .isEqualTo(mapper.readTree("""{"title":"Guide","description":null,"category":null}"""))
+    }
+
+    @Test
     fun writeParamsRejectCrossTypeAndPartialUploadFields() {
         assertThatThrownBy {
                 ProgramResourceCreateParams.builder()
@@ -173,14 +187,14 @@ internal class ProgramResourcesServiceTest {
             .isInstanceOf(IllegalArgumentException::class.java)
             .hasMessageContaining("position must be an integer from 0 through 99")
 
-        assertThatThrownBy {
-                ProgramResourceUploadTicketParams.builder()
-                    .id("program-id")
-                    .fileName("${"a".repeat(117)}.pdf")
-                    .mimeType("application/pdf")
-                    .bytes(42)
-                    .build()
-            }
+        val fileName = "${"a".repeat(115)}🐬.pdf"
+        val ticket =
+            ProgramResourceUploadTicketParams.builder()
+                .id("program-id")
+                .mimeType("application/pdf")
+                .bytes(42)
+        ticket.fileName(fileName).build()
+        assertThatThrownBy { ticket.fileName("a$fileName").build() }
             .isInstanceOf(IllegalArgumentException::class.java)
             .hasMessageContaining("fileName must contain 1 through 120 characters")
     }

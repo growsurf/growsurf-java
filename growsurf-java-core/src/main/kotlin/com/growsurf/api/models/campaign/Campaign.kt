@@ -724,6 +724,10 @@ private constructor(
          */
         fun event(): Optional<RewardEvent> = event.getOptional("event")
 
+        /** The group this reward belongs to, or empty for Default. */
+        fun groupId(): Optional<String> =
+            additionalProperties["groupId"]?.asString() ?: Optional.empty()
+
         /**
          * @throws GrowsurfInvalidDataException if the JSON field has an unexpected type (e.g. if
          *   the server responded with an unexpected value).
