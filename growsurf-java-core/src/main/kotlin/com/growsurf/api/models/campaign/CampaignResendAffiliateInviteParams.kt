@@ -13,8 +13,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Re-sends a pending invite with a fresh accept link (the previous link stops working). Resends are
- * rate limited per invite; retry after a few minutes if a resend was just sent.
+ * Resends a pending invite with a new link. The previous link stops working. Wait at least
+ * 10 minutes between sends.
  */
 class CampaignResendAffiliateInviteParams
 private constructor(

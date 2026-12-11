@@ -280,7 +280,17 @@ private constructor(
         fun acceptedAt(acceptedAt: JsonField<Long>) = apply { this.acceptedAt = acceptedAt }
 
         /** When the invite was created, in Unix milliseconds. */
-        fun createdAt(createdAt: Long) = createdAt(JsonField.of(createdAt))
+        fun createdAt(createdAt: Long?) = createdAt(JsonField.ofNullable(createdAt))
+
+        /**
+         * Alias for [Builder.createdAt].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun createdAt(createdAt: Long) = createdAt(createdAt as Long?)
+
+        /** Alias for calling [Builder.createdAt] with `createdAt.orElse(null)`. */
+        fun createdAt(createdAt: Optional<Long>) = createdAt(createdAt.getOrNull())
 
         /**
          * Sets [Builder.createdAt] to an arbitrary JSON value.
@@ -302,7 +312,17 @@ private constructor(
         fun email(email: JsonField<String>) = apply { this.email = email }
 
         /** When the emailed accept link stops working, in Unix milliseconds. */
-        fun expiresAt(expiresAt: Long) = expiresAt(JsonField.of(expiresAt))
+        fun expiresAt(expiresAt: Long?) = expiresAt(JsonField.ofNullable(expiresAt))
+
+        /**
+         * Alias for [Builder.expiresAt].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun expiresAt(expiresAt: Long) = expiresAt(expiresAt as Long?)
+
+        /** Alias for calling [Builder.expiresAt] with `expiresAt.orElse(null)`. */
+        fun expiresAt(expiresAt: Optional<Long>) = expiresAt(expiresAt.getOrNull())
 
         /**
          * Sets [Builder.expiresAt] to an arbitrary JSON value.
@@ -353,7 +373,17 @@ private constructor(
         fun lastName(lastName: JsonField<String>) = apply { this.lastName = lastName }
 
         /** When the invite email was last sent, in Unix milliseconds. */
-        fun lastSentAt(lastSentAt: Long) = lastSentAt(JsonField.of(lastSentAt))
+        fun lastSentAt(lastSentAt: Long?) = lastSentAt(JsonField.ofNullable(lastSentAt))
+
+        /**
+         * Alias for [Builder.lastSentAt].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun lastSentAt(lastSentAt: Long) = lastSentAt(lastSentAt as Long?)
+
+        /** Alias for calling [Builder.lastSentAt] with `lastSentAt.orElse(null)`. */
+        fun lastSentAt(lastSentAt: Optional<Long>) = lastSentAt(lastSentAt.getOrNull())
 
         /**
          * Sets [Builder.lastSentAt] to an arbitrary JSON value.
