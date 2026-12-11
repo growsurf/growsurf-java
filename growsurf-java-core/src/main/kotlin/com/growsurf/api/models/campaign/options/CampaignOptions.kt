@@ -446,7 +446,8 @@ constructor(
 
     /**
      * Email addresses that receive program notifications. Send at least one valid address. Joined
-     * with `, `, the list can have up to 500 characters.
+     * with `, `, the list can have up to 500 characters. A value that is already saved is accepted unchanged,
+     * even when it breaks a newer limit.
      */
     fun recipients(): Optional<List<String>> = Optional.ofNullable(recipients)
 

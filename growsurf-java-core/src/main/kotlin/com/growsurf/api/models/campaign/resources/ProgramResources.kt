@@ -300,9 +300,11 @@ private constructor(private val id: String?, private val body: Map<String, Any?>
 
         fun title(title: String) = apply { body["title"] = title }
 
-        fun description(description: String?) = apply { body["description"] = description }
+        fun description(description: String?) = apply {
+            body["description"] = description ?: JsonNull.of()
+        }
 
-        fun category(category: String?) = apply { body["category"] = category }
+        fun category(category: String?) = apply { body["category"] = category ?: JsonNull.of() }
 
         fun isPublished(isPublished: Boolean) = apply { body["isPublished"] = isPublished }
 
