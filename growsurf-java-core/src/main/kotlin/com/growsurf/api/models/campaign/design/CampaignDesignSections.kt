@@ -745,8 +745,8 @@ constructor(
         )
 
     /**
-     * To replace the visible Claim Offer fields, send 1–53 fields in display order. Include
-     * exactly one required `email` field. Use `text` for `email`, `firstName`, and `lastName`.
+     * To replace the visible Claim Offer fields, send 1–53 fields in display order. Include exactly
+     * one required `email` field. Use `text` for `email`, `firstName`, and `lastName`.
      */
     fun withOfferPopupFields(fields: List<CampaignDesignOfferPopupField>) =
         copy(
