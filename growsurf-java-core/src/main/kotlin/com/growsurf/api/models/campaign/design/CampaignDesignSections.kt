@@ -47,6 +47,15 @@ enum class CampaignDesignOfferPopupDelaySeconds(@get:JsonValueAnnotation val val
     SECONDS_10(10),
 }
 
+enum class CampaignDesignOfferPopupFieldType(@get:JsonValueAnnotation val value: String) {
+    TEXT("text"),
+    TEXTAREA("textarea"),
+    NUMBER("number"),
+    DROPDOWN("dropdown"),
+    RADIO("radio"),
+    CHECKBOX("checkbox"),
+}
+
 enum class CampaignDesignBannerPlacement(@get:JsonValueAnnotation val value: String) {
     TOP("TOP"),
     BOTTOM("BOTTOM"),
@@ -727,6 +736,26 @@ constructor(
     fun offerPopupEmailPlaceholder(): Optional<String> =
         offerPopupEmailPlaceholder.getOptional("offerPopupEmailPlaceholder")
 
+    /** Visible Claim Offer fields in display order. */
+    fun offerPopupFields(): Optional<List<CampaignDesignOfferPopupField>> =
+        Optional.ofNullable(
+            additionalProperties["offerPopupFields"]?.convert(
+                object : TypeReference<List<CampaignDesignOfferPopupField>>() {}
+            )
+        )
+
+    /**
+     * To replace the visible Claim Offer fields, send 1–53 fields in display order. Include
+     * exactly one required `email` field. Use `text` for `email`, `firstName`, and `lastName`.
+     */
+    fun withOfferPopupFields(fields: List<CampaignDesignOfferPopupField>) =
+        copy(
+            additionalProperties =
+                additionalProperties.toMutableMap().apply {
+                    put("offerPopupFields", JsonValue.from(fields))
+                }
+        )
+
     fun offerPopupPromoCodeCopyLabel(): Optional<String> =
         offerPopupPromoCodeCopyLabel.getOptional("offerPopupPromoCodeCopyLabel")
 
@@ -830,6 +859,37 @@ constructor(
     fun color(): Optional<String> = color.getOptional("color")
 
     fun backgroundColor(): Optional<String> = backgroundColor.getOptional("backgroundColor")
+}
+
+/** A field on the Claim Offer form. */
+@JsonAutoDetect(
+    fieldVisibility = JsonAutoDetect.Visibility.ANY,
+    isGetterVisibility = JsonAutoDetect.Visibility.NONE,
+)
+data class CampaignDesignOfferPopupField
+@JsonCreator
+constructor(
+    @JsonProperty("key") private val key: String,
+    @JsonProperty("type") private val type: CampaignDesignOfferPopupFieldType,
+    @JsonProperty("label") private val label: String,
+    @JsonProperty("isRequired") private val isRequired: Boolean,
+    @JsonProperty("title") private val title: String? = null,
+    @JsonProperty("placeholder") private val placeholder: String? = null,
+    @JsonProperty("options") private val options: List<String>? = null,
+) {
+    fun key(): String = key
+
+    fun type(): CampaignDesignOfferPopupFieldType = type
+
+    fun label(): String = label
+
+    fun isRequired(): Boolean = isRequired
+
+    fun title(): Optional<String> = Optional.ofNullable(title)
+
+    fun placeholder(): Optional<String> = Optional.ofNullable(placeholder)
+
+    fun options(): Optional<List<String>> = Optional.ofNullable(options)
 }
 
 /** A How it works step on the hosted offer page. */
